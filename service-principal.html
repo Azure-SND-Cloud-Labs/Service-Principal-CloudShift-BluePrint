@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Manual do Service Principal | CloudShift Blueprint</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --paper: #ffffff;
+    --ink: #14213d;
+    --muted: #5d6b82;
+    --blue: #2563eb;
+    --blue-dark: #1746b0;
+    --cyan: #0891b2;
+    --green: #16a34a;
+    --amber: #d97706;
+    --red: #dc2626;
+    --purple: #7c3aed;
+    --line: #dbe3ef;
+    --code: #0f172a;
+    --code-ink: #e2e8f0;
+    --shadow: 0 14px 40px rgba(15, 23, 42, .10);
+    --radius: 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #08101d;
+      --paper: #101a2b;
+      --ink: #edf4ff;
+      --muted: #a9b7cc;
+      --blue: #60a5fa;
+      --blue-dark: #3b82f6;
+      --cyan: #22d3ee;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --red: #fb7185;
+      --purple: #c084fc;
+      --line: #293751;
+      --code: #060b14;
+      --code-ink: #dbeafe;
+      --shadow: 0 14px 40px rgba(0, 0, 0, .32);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 10% 0%, rgba(37, 99, 235, .12), transparent 32rem),
+      radial-gradient(circle at 100% 18rem, rgba(8, 145, 178, .10), transparent 28rem),
+      var(--bg);
+    font: 16px/1.65 "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  .shell { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+  .hero {
+    position: relative;
+    overflow: hidden;
+    margin: 24px auto 0;
+    padding: 58px 58px 52px;
+    border-radius: 28px;
+    color: #fff;
+    background: linear-gradient(125deg, #102a68 0%, #174fc6 55%, #078aa7 100%);
+    box-shadow: var(--shadow);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -90px;
+    top: -110px;
+    width: 360px;
+    height: 360px;
+    border: 72px solid rgba(255, 255, 255, .09);
+    border-radius: 50%;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    padding: 7px 12px;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .12);
+    font-size: .78rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0;
+    font-size: clamp(2.35rem, 6vw, 4.35rem);
+    line-height: 1.02;
+    letter-spacing: -.045em;
+  }
+  .hero p {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+    margin: 22px 0 0;
+    color: rgba(255, 255, 255, .9);
+    font-size: 1.16rem;
+  }
+  .hero-meta {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    color: #fff;
+    background: rgba(4, 23, 64, .3);
+    font-size: .88rem;
+  }
+  main { padding: 36px 0 80px; }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 30px;
+  }
+  nav a {
+    padding: 9px 13px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink);
+    background: var(--paper);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .04);
+    font-size: .88rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  nav a:hover { border-color: var(--blue); color: var(--blue); }
+  section {
+    scroll-margin-top: 20px;
+    margin: 28px 0;
+    padding: 34px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    box-shadow: var(--shadow);
+  }
+  .section-title {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .section-number {
+    display: grid;
+    flex: 0 0 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 14px;
+    color: #fff;
+    background: linear-gradient(145deg, var(--blue), var(--cyan));
+    font-size: 1.08rem;
+    font-weight: 900;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, .24);
+  }
+  h2 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.15rem); line-height: 1.18; letter-spacing: -.025em; }
+  h3 { margin: 1.5em 0 .6em; color: var(--blue-dark); font-size: 1.15rem; }
+  h4 { margin: 0; font-size: 1rem; }
+  p { margin: .65em 0 1em; }
+  a { color: var(--blue); }
+  strong { color: inherit; }
+  code {
+    padding: .16rem .42rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(148, 163, 184, .11);
+    font-family: Consolas, "Cascadia Code", monospace;
+    font-size: .88em;
+  }
+  pre {
+    position: relative;
+    overflow: auto;
+    margin: 14px 0;
+    padding: 18px 20px;
+    border: 1px solid #24334f;
+    border-radius: 12px;
+    color: var(--code-ink);
+    background: var(--code);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+  }
+  pre code { padding: 0; border: 0; color: inherit; background: transparent; }
+  .lead { color: var(--muted); font-size: 1.08rem; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 22px 0;
+  }
+  .card {
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--blue);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(37, 99, 235, .04), transparent);
+  }
+  .card.green { border-top-color: var(--green); }
+  .card.purple { border-top-color: var(--purple); }
+  .card-icon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 14px;
+    place-items: center;
+    border-radius: 12px;
+    color: #fff;
+    background: var(--blue);
+    font-size: 1.3rem;
+  }
+  .card.green .card-icon { background: var(--green); }
+  .card.purple .card-icon { background: var(--purple); }
+  .card p { margin-bottom: 0; color: var(--muted); font-size: .94rem; }
+  .visual {
+    margin: 24px 0;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(37, 99, 235, .05), rgba(8, 145, 178, .04));
+  }
+  .visual svg { display: block; width: 100%; height: auto; }
+  .visual figcaption {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: .86rem;
+    text-align: center;
+  }
+  .callout {
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    gap: 14px;
+    margin: 18px 0;
+    padding: 16px 18px;
+    border: 1px solid rgba(37, 99, 235, .28);
+    border-radius: 13px;
+    background: rgba(37, 99, 235, .07);
+  }
+  .callout .icon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 11px;
+    color: #fff;
+    background: var(--blue);
+    font-weight: 900;
+  }
+  .callout.success { border-color: rgba(22, 163, 74, .3); background: rgba(22, 163, 74, .07); }
+  .callout.success .icon { background: var(--green); }
+  .callout.warning { border-color: rgba(217, 119, 6, .35); background: rgba(217, 119, 6, .08); }
+  .callout.warning .icon { background: var(--amber); }
+  .callout.danger { border-color: rgba(220, 38, 38, .32); background: rgba(220, 38, 38, .07); }
+  .callout.danger .icon { background: var(--red); }
+  .callout p { margin: 2px 0 0; color: var(--muted); }
+  .checklist, .plain-list { margin: .8em 0; padding-left: 0; list-style: none; }
+  .checklist li, .plain-list li {
+    position: relative;
+    margin: .65em 0;
+    padding-left: 30px;
+  }
+  .checklist li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    width: 21px;
+    height: 21px;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--green);
+    font-size: .75rem;
+    font-weight: 900;
+  }
+  .plain-list li::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: .67em;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--blue);
+  }
+  .table-wrap { overflow-x: auto; margin: 18px 0; border: 1px solid var(--line); border-radius: 13px; }
+  table { width: 100%; border-collapse: collapse; min-width: 650px; }
+  th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+  th { color: #fff; background: linear-gradient(90deg, var(--blue-dark), var(--blue)); font-size: .88rem; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:nth-child(even) { background: rgba(148, 163, 184, .06); }
+  .steps { counter-reset: step; margin: 20px 0 0; padding: 0; list-style: none; }
+  .steps > li {
+    position: relative;
+    margin: 0 0 18px;
+    padding: 20px 20px 20px 76px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+  }
+  .steps > li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 18px;
+    top: 18px;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 12px;
+    color: #fff;
+    background: linear-gradient(145deg, var(--blue), var(--cyan));
+    font-size: 1.05rem;
+    font-weight: 900;
+  }
+  .steps > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 38px;
+    bottom: -19px;
+    width: 2px;
+    height: 19px;
+    background: var(--line);
+  }
+  .menu-screen {
+    margin: 18px 0;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 14px 32px rgba(2, 6, 23, .18);
+  }
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 13px;
+    background: #1e293b;
+  }
+  .terminal-bar span { width: 11px; height: 11px; border-radius: 50%; }
+  .terminal-bar span:nth-child(1) { background: #f87171; }
+  .terminal-bar span:nth-child(2) { background: #fbbf24; }
+  .terminal-bar span:nth-child(3) { background: #4ade80; }
+  .menu-screen pre { margin: 0; border: 0; border-radius: 0; }
+  .menu-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+  .menu-option {
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+  }
+  .menu-key {
+    display: inline-grid;
+    width: 34px;
+    height: 34px;
+    margin-bottom: 10px;
+    place-items: center;
+    border-radius: 9px;
+    color: #fff;
+    background: var(--blue);
+    font-weight: 900;
+  }
+  .menu-option:nth-child(2) .menu-key { background: var(--purple); }
+  .menu-option:nth-child(3) .menu-key { background: var(--red); }
+  .menu-option p { margin: 7px 0 0; color: var(--muted); font-size: .92rem; }
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: #075985;
+    background: #e0f2fe;
+    font-size: .75rem;
+    font-weight: 800;
+  }
+  @media (max-width: 760px) {
+    .shell { width: min(100% - 20px, 1120px); }
+    .hero { padding: 38px 24px; border-radius: 20px; }
+    section { padding: 24px 18px; }
+    .cards, .menu-options { grid-template-columns: 1fr; }
+    .steps > li { padding: 68px 16px 18px; }
+    .steps > li::after { display: none; }
+  }
+  @media print {
+    body { color: #111827; background: #fff; font-size: 11pt; }
+    .shell { width: 100%; }
+    .hero { margin: 0; border-radius: 0; box-shadow: none; }
+    main { padding-top: 18px; }
+    nav { display: none; }
+    section { break-inside: avoid; margin: 18px 0; padding: 20px; border-radius: 0; box-shadow: none; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<header class="hero shell">
+  <div class="eyebrow">Manual de instalação</div>
+  <h1>Service Principal<br>CloudShift Blueprint</h1>
+  <p>
+    Guia visual para executar o <code>Manage-PlannerServicePrincipal.ps1</code>,
+    criar uma identidade de leitura no Microsoft Entra ID e preparar seus certificados
+    com segurança.
+  </p>
+  <div class="hero-meta">
+    <span class="pill">▣ PowerShell</span>
+    <span class="pill">◇ Azure CLI</span>
+    <span class="pill">◉ Acesso somente leitura</span>
+  </div>
+</header>
+
+<main class="shell">
+  <nav aria-label="Conteúdo do manual">
+    <a href="#visao-geral">Visão geral</a>
+    <a href="#resultado">O que será criado</a>
+    <a href="#pre-requisitos">Pré-requisitos</a>
+    <a href="#execucao">Execução</a>
+    <a href="#certificado">Certificado</a>
+    <a href="#seguranca">Segurança</a>
+    <a href="#validacao">Validação</a>
+    <a href="#problemas">Problemas comuns</a>
+  </nav>
+
+  <section id="visao-geral">
+    <div class="section-title">
+      <span class="section-number">01</span>
+      <div>
+        <h2>Entenda o que será instalado</h2>
+        <p class="lead">Uma identidade de aplicativo substitui o uso de uma conta administrativa pessoal na coleta.</p>
+      </div>
+    </div>
+
+    <p>
+      O script <code>Manage-PlannerServicePrincipal.ps1</code> usa o Azure CLI para criar ou
+      configurar um <strong>App Registration</strong> e seu respectivo
+      <strong>service principal</strong> no Microsoft Entra ID. A identidade recebe somente
+      os acessos necessários para leitura dos recursos escolhidos.
+    </p>
+
+    <div class="cards">
+      <article class="card">
+        <div class="card-icon">1</div>
+        <h4>Autenticação</h4>
+        <p>Cria uma identidade independente, protegida por segredo ou certificado.</p>
+      </article>
+      <article class="card green">
+        <div class="card-icon">2</div>
+        <h4>Autorização</h4>
+        <p>Atribui funções de leitura em assinaturas, management groups e APIs.</p>
+      </article>
+      <article class="card purple">
+        <div class="card-icon">3</div>
+        <h4>Resultado</h4>
+        <p>Exibe os identificadores e credenciais que precisam ser armazenados com segurança.</p>
+      </article>
+    </div>
+
+    <figure class="visual">
+      <svg viewBox="0 0 920 300" role="img" aria-label="Fluxo do usuário administrador até as fontes de dados de leitura">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0L10 5L0 10z" fill="#64748b"/>
+          </marker>
+        </defs>
+        <g fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)">
+          <path d="M205 150H290"/>
+          <path d="M465 150H548"/>
+          <path d="M706 110H790"/>
+          <path d="M706 190H790"/>
+        </g>
+        <rect x="28" y="88" width="177" height="124" rx="20" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <circle cx="116" cy="122" r="21" fill="#2563eb"/>
+        <path d="M107 124c5-11 13-11 18 0M108 115h16" stroke="#fff" stroke-width="3" fill="none"/>
+        <text x="116" y="166" text-anchor="middle" font-size="17" font-weight="700" fill="#14213d">Administrador</text>
+        <text x="116" y="188" text-anchor="middle" font-size="13" fill="#53627a">executa o script</text>
+
+        <rect x="290" y="88" width="175" height="124" rx="20" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+        <rect x="348" y="108" width="58" height="30" rx="6" fill="#7c3aed"/>
+        <text x="377" y="129" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">PS1</text>
+        <text x="377" y="166" text-anchor="middle" font-size="17" font-weight="700" fill="#14213d">PowerShell</text>
+        <text x="377" y="188" text-anchor="middle" font-size="13" fill="#53627a">menu interativo</text>
+
+        <rect x="548" y="88" width="158" height="124" rx="20" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <circle cx="627" cy="120" r="18" fill="#16a34a"/>
+        <path d="M616 120l8 8 15-17" stroke="#fff" stroke-width="4" fill="none"/>
+        <text x="627" y="166" text-anchor="middle" font-size="17" font-weight="700" fill="#14213d">Identidade</text>
+        <text x="627" y="188" text-anchor="middle" font-size="13" fill="#53627a">somente leitura</text>
+
+        <rect x="790" y="50" width="102" height="84" rx="17" fill="#e0f2fe" stroke="#0891b2" stroke-width="2"/>
+        <text x="841" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#14213d">Azure</text>
+        <text x="841" y="109" text-anchor="middle" font-size="12" fill="#53627a">ARM + custos</text>
+        <rect x="790" y="166" width="102" height="84" rx="17" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="841" y="204" text-anchor="middle" font-size="15" font-weight="700" fill="#14213d">Graph</text>
+        <text x="841" y="225" text-anchor="middle" font-size="12" fill="#53627a">Entra + segurança</text>
+      </svg>
+      <figcaption>Fluxo de criação e uso da identidade. Nenhuma função administrativa de escrita é entregue ao planner.</figcaption>
+    </figure>
+
+    <div class="callout success">
+      <div class="icon">✓</div>
+      <div>
+        <h4>Princípio de menor privilégio</h4>
+        <p>Escolha o menor modelo que atende à necessidade. Não amplie o acesso apenas para resolver uma falha de configuração.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="resultado">
+    <div class="section-title">
+      <span class="section-number">02</span>
+      <div>
+        <h2>O que o script pode criar e configurar</h2>
+        <p class="lead">A combinação de recursos depende do modelo selecionado no menu.</p>
+      </div>
+    </div>
+
+    <div class="cards">
+      <article class="card">
+        <div class="card-icon">ID</div>
+        <h4>App Registration</h4>
+        <p>Cria ou reutiliza o aplicativo, normalmente chamado <code>sp-cloudshift-blueprint-reader</code>.</p>
+      </article>
+      <article class="card green">
+        <div class="card-icon">R</div>
+        <h4>Roles do Azure</h4>
+        <p>Atribui <strong>Reader</strong> e, conforme o modelo, <strong>Cost Management Reader</strong>.</p>
+      </article>
+      <article class="card purple">
+        <div class="card-icon">G</div>
+        <h4>APIs do Microsoft 365</h4>
+        <p>Configura permissões de leitura do Graph e, para certificado, <code>Exchange.ManageAsApp</code>.</p>
+      </article>
+    </div>
+
+    <ul class="checklist">
+      <li>Cria o service principal correspondente ao App Registration.</li>
+      <li>Gera um Client Secret com a validade definida durante a execução.</li>
+      <li>Atribui as roles nas assinaturas informadas ou em um management group.</li>
+      <li>Concede as permissões de aplicativo do Microsoft Graph.</li>
+      <li>Gera um certificado PFX RSA 2048 protegido por senha.</li>
+      <li>Anexa somente a chave pública do certificado ao aplicativo.</li>
+      <li>Atribui o papel Global Reader quando houver modelo com certificado.</li>
+    </ul>
+
+    <h3>Modelos disponíveis no menu</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Modelo</th><th>Acessos configurados</th><th>Quando utilizar</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1 — Completo</strong></td><td>Reader + Cost Management Reader + Graph + certificado</td><td>Inventário, custos, Entra, segurança, Exchange e Purview.</td></tr>
+          <tr><td><strong>2 — Somente FinOps</strong></td><td>Cost Management Reader</td><td>Coleta exclusiva de informações de custos.</td></tr>
+          <tr><td><strong>3 — Avaliação on-premises</strong></td><td>Reader</td><td>Inventário do Azure sem custos ou Microsoft Graph.</td></tr>
+          <tr><td><strong>4 — Segurança</strong></td><td>Reader + Graph + certificado</td><td>Inventário, Microsoft Entra e avaliações de segurança.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="pre-requisitos">
+    <div class="section-title">
+      <span class="section-number">03</span>
+      <div>
+        <h2>Prepare o ambiente</h2>
+        <p class="lead">Confirme ferramentas, permissões e dados antes de iniciar o script.</p>
+      </div>
+    </div>
+
+    <div class="cards">
+      <article class="card">
+        <div class="card-icon">PS</div>
+        <h4>PowerShell</h4>
+        <p>Windows PowerShell 5.1 ou PowerShell 7.</p>
+      </article>
+      <article class="card green">
+        <div class="card-icon">az</div>
+        <h4>Azure CLI</h4>
+        <p>O comando <code>az</code> precisa estar instalado e no PATH.</p>
+      </article>
+      <article class="card purple">
+        <div class="card-icon">↗</div>
+        <h4>Rede</h4>
+        <p>HTTPS disponível para Azure, Entra ID e Microsoft Graph.</p>
+      </article>
+    </div>
+
+    <h3>Verifique as ferramentas</h3>
+    <pre><code>az version
+$PSVersionTable.PSVersion
+az --version</code></pre>
+    <p>
+      Caso o Azure CLI não esteja instalado, consulte a
+      <a href="https://aka.ms/azcli">documentação oficial de instalação</a>.
+    </p>
+
+    <h3>Permissões de quem executa</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Objetivo</th><th>Permissão necessária</th></tr></thead>
+        <tbody>
+          <tr><td>Criar o App Registration e o service principal</td><td>Permissão para registrar aplicativos no tenant.</td></tr>
+          <tr><td>Atribuir Reader ou Cost Management Reader</td><td><strong>Owner</strong> ou <strong>User Access Administrator</strong> em cada escopo.</td></tr>
+          <tr><td>Conceder Graph, Exchange.ManageAsApp e Global Reader</td><td><strong>Global Administrator</strong> ou <strong>Privileged Role Administrator</strong>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warning">
+      <div class="icon">!</div>
+      <div>
+        <h4>Atenção às permissões administrativas</h4>
+        <p>Uma conta pode conseguir criar o aplicativo, mas falhar nas atribuições ou consentimentos. Reúna um administrador do tenant se necessário.</p>
+      </div>
+    </div>
+
+    <h3>Informações para ter em mãos</h3>
+    <ul class="checklist">
+      <li>ID do tenant.</li>
+      <li>IDs das assinaturas ou ID do management group.</li>
+      <li>Modelo de acesso necessário.</li>
+      <li>Nome do aplicativo, caso o nome padrão não seja desejado.</li>
+      <li>Validade do segredo e, quando aplicável, do certificado.</li>
+      <li>Local seguro para guardar o PFX e suas credenciais.</li>
+    </ul>
+  </section>
+
+  <section id="execucao">
+    <div class="section-title">
+      <span class="section-number">04</span>
+      <div>
+        <h2>Execute o script pelo menu</h2>
+        <p class="lead">O script é interativo: digite o número da opção e pressione Enter.</p>
+      </div>
+    </div>
+
+    <div class="menu-screen">
+      <div class="terminal-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+      <pre><code>=== CloudShift Blueprint - Service principal ===
+  1) Criar service principal
+  2) Gerar certificado (.pfx) para um service principal existente
+  0) Sair
+
+Escolha:</code></pre>
+    </div>
+
+    <div class="menu-options">
+      <article class="menu-option">
+        <span class="menu-key">1</span>
+        <h4>Criar service principal</h4>
+        <p>Use na primeira instalação ou quando precisar criar uma nova credencial.</p>
+      </article>
+      <article class="menu-option">
+        <span class="menu-key">2</span>
+        <h4>Gerar certificado</h4>
+        <p>Use quando a identidade já existe e o certificado precisa ser criado ou renovado.</p>
+      </article>
+      <article class="menu-option">
+        <span class="menu-key">0</span>
+        <h4>Sair</h4>
+        <p>Encerra o menu sem iniciar outra operação.</p>
+      </article>
+    </div>
+
+    <h3>Criação completa — opção 1</h3>
+    <ol class="steps">
+      <li>
+        <strong>Acesse a pasta onde o arquivo foi salvo.</strong>
+        O caminho deve corresponder ao local escolhido no download. Exemplo usando a pasta Downloads:
+        <pre><code>Set-Location "$HOME\Downloads"
+Get-Item .\Manage-PlannerServicePrincipal.ps1</code></pre>
+        Se o arquivo estiver em outra pasta, substitua <code>$HOME\Downloads</code> pelo caminho correto.
+      </li>
+      <li>
+        <strong>Entre no tenant correto.</strong>
+        Confirme a conta e a assinatura antes de executar qualquer criação:
+        <pre><code>az login --tenant &lt;tenant-id&gt;
+az account show
+az account list --output table
+az account set --subscription &lt;subscription-id&gt;</code></pre>
+      </li>
+      <li>
+        <strong>Desbloqueie o arquivo, se necessário, e inicie o script.</strong>
+        <pre><code>Unblock-File .\Manage-PlannerServicePrincipal.ps1
+.\Manage-PlannerServicePrincipal.ps1</code></pre>
+      </li>
+      <li>
+        <strong>Digite 1</strong> no menu principal e pressione Enter.
+        O script abrirá a escolha do modelo de cliente.
+      </li>
+      <li>
+        <strong>Selecione o modelo.</strong>
+        Para inventário, FinOps, Graph e certificado, escolha <span class="badge">1 — Completo</span>.
+      </li>
+      <li>
+        <strong>Responda às perguntas.</strong>
+        Informe o nome do app, a validade e geração do segredo, e o escopo.
+        Para usar o valor padrão exibido entre colchetes, pressione somente Enter.
+      </li>
+      <li>
+        <strong>Defina o escopo.</strong>
+        Informe um management group ou uma lista de assinaturas separadas por vírgula.
+        Enter sem digitar usa a assinatura atual.
+      </li>
+      <li>
+        <strong>Copie o resumo final imediatamente.</strong>
+        O Client Secret aparece somente durante essa etapa e não poderá ser recuperado depois.
+      </li>
+    </ol>
+
+    <h3>Parâmetros opcionais</h3>
+    <pre><code>.\Manage-PlannerServicePrincipal.ps1 `
+  -DisplayName "sp-cloudshift-blueprint-reader" `
+  -TargetRegion "Brazil South"</code></pre>
+  </section>
+
+  <section id="certificado">
+    <div class="section-title">
+      <span class="section-number">05</span>
+      <div>
+        <h2>Crie ou renove o certificado</h2>
+        <p class="lead">A opção 2 trabalha somente com um service principal que já existe.</p>
+      </div>
+    </div>
+
+    <figure class="visual">
+      <svg viewBox="0 0 920 240" role="img" aria-label="Processo de geração e entrega segura do certificado PFX">
+        <defs>
+          <marker id="certArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0L10 5L0 10z" fill="#64748b"/>
+          </marker>
+        </defs>
+        <g fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#certArrow)">
+          <path d="M220 120H310"/><path d="M460 120H550"/><path d="M700 120H790"/>
+        </g>
+        <g>
+          <rect x="35" y="55" width="185" height="130" rx="20" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+          <text x="127" y="95" text-anchor="middle" font-size="30" fill="#7c3aed">⌘</text>
+          <text x="127" y="132" text-anchor="middle" font-size="17" font-weight="700" fill="#14213d">Script gera PFX</text>
+          <text x="127" y="157" text-anchor="middle" font-size="13" fill="#53627a">RSA 2048 + senha</text>
+        </g>
+        <g>
+          <rect x="310" y="55" width="150" height="130" rx="20" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+          <text x="385" y="95" text-anchor="middle" font-size="30" fill="#16a34a">↑</text>
+          <text x="385" y="132" text-anchor="middle" font-size="17" font-weight="700" fill="#14213d">Chave pública</text>
+          <text x="385" y="157" text-anchor="middle" font-size="13" fill="#53627a">vai para o app</text>
+        </g>
+        <g>
+          <rect x="550" y="55" width="150" height="130" rx="20" fill="#e0f2fe" stroke="#0891b2" stroke-width="2"/>
+          <text x="625" y="95" text-anchor="middle" font-size="30" fill="#0891b2">◉</text>
+          <text x="625" y="132" text-anchor="middle" font-size="17" font-weight="700" fill="#14213d">Permissões</text>
+          <text x="625" y="157" text-anchor="middle" font-size="13" fill="#53627a">Exchange + Reader</text>
+        </g>
+        <g>
+          <rect x="790" y="55" width="100" height="130" rx="20" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text x="840" y="95" text-anchor="middle" font-size="30" fill="#d97706">▣</text>
+          <text x="840" y="132" text-anchor="middle" font-size="17" font-weight="700" fill="#14213d">PFX</text>
+          <text x="840" y="157" text-anchor="middle" font-size="13" fill="#53627a">guarde</text>
+        </g>
+      </svg>
+      <figcaption>Somente a chave pública é anexada ao aplicativo. O PFX com a chave privada permanece sob sua responsabilidade.</figcaption>
+    </figure>
+
+    <h3>Como usar a opção 2</h3>
+    <ol class="steps">
+      <li>Abra o script e digite <strong>2</strong> no menu principal.</li>
+      <li>Informe o nome do app ou pressione Enter para usar o padrão.</li>
+      <li>Informe o Client ID ou deixe em branco para que o script procure pelo nome.</li>
+      <li>Defina o caminho onde o PFX será salvo e sua validade em meses.</li>
+      <li>Copie a senha, o thumbprint e a data de validade exibidos no final.</li>
+    </ol>
+
+    <div class="callout">
+      <div class="icon">i</div>
+      <div>
+        <h4>Renovação sem remover credenciais existentes</h4>
+        <p>O script usa <code>--append</code>. Assim, os certificados e segredos anteriores continuam anexados até serem removidos manualmente em uma troca planejada.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="seguranca">
+    <div class="section-title">
+      <span class="section-number">06</span>
+      <div>
+        <h2>Proteja segredos e certificados</h2>
+        <p class="lead">Credenciais aparecem uma única vez e precisam de tratamento seguro.</p>
+      </div>
+    </div>
+
+    <div class="cards">
+      <article class="card">
+        <div class="card-icon">▣</div>
+        <h4>Guarde em um cofre</h4>
+        <p>Use um cofre corporativo aprovado para o Client Secret, PFX e senha.</p>
+      </article>
+      <article class="card green">
+        <div class="card-icon">↔</div>
+        <h4>Separe os canais</h4>
+        <p>Envie o PFX e sua senha por canais independentes quando houver transferência.</p>
+      </article>
+      <article class="card purple">
+        <div class="card-icon">◷</div>
+        <h4>Planeje a renovação</h4>
+        <p>Crie alertas antes das datas de expiração do segredo e do certificado.</p>
+      </article>
+    </div>
+
+    <ul class="checklist">
+      <li>O Client Secret não pode ser recuperado depois; copie-o para o cofre imediatamente.</li>
+      <li>Não salve credenciais em código-fonte, arquivos compartilhados ou controle de versão.</li>
+      <li>Não mantenha o PFX indefinidamente na pasta Downloads.</li>
+      <li>Reavalie periodicamente as roles e permissões atribuídas ao service principal.</li>
+      <li>Remova credenciais antigas somente depois de concluir a troca.</li>
+      <li>Não atribua Contributor, Owner ou funções de escrita ao principal do planner.</li>
+    </ul>
+
+    <div class="callout danger">
+      <div class="icon">!</div>
+      <div>
+        <h4>Evite exposição pela tela ou por logs</h4>
+        <p>Não redirecione a saída completa para arquivos de log, não grave a tela com as credenciais e não mantenha o histórico do terminal acessível sem proteção.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="validacao">
+    <div class="section-title">
+      <span class="section-number">07</span>
+      <div>
+        <h2>Valide o resultado</h2>
+        <p class="lead">A conclusão do script deve ser conferida no portal do Entra ID e do Azure.</p>
+      </div>
+    </div>
+
+    <ol class="steps">
+      <li>
+        <strong>App Registration</strong><br>
+        Microsoft Entra ID › App registrations › abra o aplicativo criado.
+      </li>
+      <li>
+        <strong>Credenciais</strong><br>
+        Em Certificates &amp; secrets, confira o nome e a validade do segredo ou certificado.
+      </li>
+      <li>
+        <strong>APIs</strong><br>
+        Em API permissions, confirme o status concedido das permissões selecionadas.
+      </li>
+      <li>
+        <strong>Roles do Azure</strong><br>
+        Em cada assinatura ou management group, abra Access control (IAM) e valide as atribuições.
+      </li>
+      <li>
+        <strong>Global Reader</strong><br>
+        Em Roles and administrators, confirme a atribuição quando o modelo usar certificado.
+      </li>
+    </ol>
+
+    <div class="callout success">
+      <div class="icon">✓</div>
+      <div>
+        <h4>Reexecução segura</h4>
+        <p>O script reutiliza o App Registration encontrado pelo nome, mantém permissões existentes e só cria um novo segredo quando solicitado.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="problemas">
+    <div class="section-title">
+      <span class="section-number">08</span>
+      <div>
+        <h2>Problemas comuns e correções</h2>
+        <p class="lead">Use o erro exibido para identificar a permissão ou o componente que está faltando.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Sintoma</th><th>Causa provável</th><th>Como corrigir</th></tr></thead>
+        <tbody>
+          <tr><td><code>az não encontrado</code></td><td>Azure CLI não instalado ou fora do PATH.</td><td>Instale o Azure CLI e abra uma nova sessão do PowerShell.</td></tr>
+          <tr><td>Role não foi atribuída</td><td>Falta Owner ou User Access Administrator no escopo.</td><td>Peça ao administrador para atribuir a role ou conceder a permissão temporariamente.</td></tr>
+          <tr><td>Permissão sem consentimento</td><td>Conta sem privilégio para admin consent.</td><td>Use Global Administrator ou Privileged Role Administrator.</td></tr>
+          <tr><td>Global Reader não atribuído</td><td>Conta sem privilégio de diretório.</td><td>Realize a atribuição manualmente em Roles and administrators.</td></tr>
+          <tr><td>Exchange indisponível</td><td>Tenant sem Exchange Online ou permissão indisponível.</td><td>Continue com os componentes aplicáveis e confirme a necessidade do Exchange.</td></tr>
+          <tr><td>App já existente</td><td>O script encontrou o nome atual ou anterior.</td><td>Confirme que é o aplicativo correto antes de gerar novas credenciais.</td></tr>
+          <tr><td>PowerShell bloqueou o arquivo</td><td>O download está marcado como proveniente da internet.</td><td>Use <code>Unblock-File</code> após inspecionar o script e respeite a política da organização.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warning">
+      <div class="icon">?</div>
+      <div>
+        <h4>Não eleve permissões por tentativa</h4>
+        <p>Quando uma etapa falhar, corrija somente a permissão indicada. Não transforme uma identidade de leitura em Contributor ou Owner para contornar um erro.</p>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
